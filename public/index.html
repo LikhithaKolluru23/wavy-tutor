@@ -1,0 +1,25 @@
+<title>Wavy Tutor</title>
+<link rel="stylesheet" href="style.css" />
+
+<div class="app">
+  <header>
+    <h1>🌊 Wavy Tutor</h1>
+    <p>A Socratic fractions coach for Grade 5 — ask a question, or answer one, and I'll guide you.</p>
+  </header>
+
+  <div class="session-bar">
+    <span>Session: <code id="sessionIdLabel">none</code></span>
+    <button id="newSessionBtn" type="button">New session</button>
+  </div>
+
+  <div class="card">
+    <div id="log"></div>
+  </div>
+
+  <form id="composer">
+    <input id="messageInput" type="text" placeholder="Type a message about fractions…" autocomplete="off" />
+    <button type="submit" id="sendBtn">Send</button>
+  </form>
+</div>
+
+<script src="app.js"></script>
