@@ -4,3 +4,4 @@ dist/
 *.db-journal
 .env
 *.log
+eval/report.json
