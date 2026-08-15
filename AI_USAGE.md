@@ -34,10 +34,10 @@ I owned the **architecture, technical decisions, implementation direction, and v
 
    I also deliberately stopped Ollama while a session was active to verify that the provider-failure fallback behaved correctly when the real model provider became unavailable.
 
-5. **Eval-driven validation**
-   I created an evaluation harness around representative and adversarial cases rather than relying only on unit tests or manual code inspection.
+5. **Iterative and eval-driven validation**
+   I didn't treat code review as sufficient for the regex-based safety guard or the retrieval scorer — both are the kind of logic that looks reasonable on read-through but breaks on adversarial input. While building and hardening those two layers, I ran them against deliberately adversarial phrasing (stacked-modifier injection attempts, plural/edge-case wording, negated statements) rather than only the straightforward cases, and fixed what broke before considering those layers done.
 
-   Running `npm run eval` exposed several problems that looked reasonable during code review but behaved incorrectly under actual inputs. I fixed the implementation where appropriate, kept one retrieval weakness as an explicitly documented limitation, and re-ran the suite.
+   I then created a formal evaluation harness (`eval/cases.json` + `eval/run-eval.ts`) so those same adversarial cases — and the ones representing normal usage — became permanent, machine-checkable regression cases instead of one-off manual checks. One retrieval weakness (documented below) was kept as an intentional failing/known-limitation case rather than papered over.
 
    Finally, I ran the evaluation against the live model using `--live` so I could compare mocked/test behavior with actual LLM behavior before considering the implementation complete.
 
@@ -49,9 +49,9 @@ My role was primarily at the **design, review, validation, and debugging level**
 
 I did not manually type every application line. However, I reviewed the resulting code and made sure I understood the components, dependencies, request flow, and tradeoffs rather than treating AI-generated output as a black box.
 
-## Issues I found through evaluation
+## Issues I found through testing
 
-The first full `npm run eval` surfaced three useful issues.
+Adversarial testing of the safety guard and retrieval scorer — later formalized into the eval suite — surfaced three real issues that code review alone had missed.
 
 ### 1. Prompt-injection detection was too narrow
 
@@ -71,11 +71,11 @@ I changed the pattern to allow a limited sequence of filler words:
 
 I applied the same approach consistently across the relevant injection patterns.
 
-This was important because the failure was visible in the actual eval output as:
+This was important because the failure showed up concretely as:
 
 `safetyFlags: []`
 
-Without the adversarial eval case, the regex looked reasonable during normal inspection.
+on an input that should have been blocked. Without testing that specific stacked-modifier phrasing, the regex looked reasonable during normal inspection.
 
 ### 2. Age-inappropriate content regex had a plural edge case
 
