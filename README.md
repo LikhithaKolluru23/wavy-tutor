@@ -18,7 +18,7 @@ No API key is required — the LLM provider is a local [Ollama](https://ollama.c
   ```
   ollama pull llama3.1
   ```
-  (`phi3:mini` also works and is smaller/faster if `llama3.1` is too slow on your machine amd set
+  (`phi3:mini` also works and is smaller/faster if `llama3.1` is too slow on your machine and set
   `OLLAMA_MODEL=phi3:mini` in `.env`.)
 
 **Setup**
@@ -36,7 +36,7 @@ sends a message; once warm, a turn typically takes 1-3s on modest hardware.
 
 **Run tests / eval**
 ```bash
-npm test          # vitest , all unit + integration tests, no network required (MockProvider)
+npm test          # vitest — all unit + integration tests, no network required (MockProvider)
 npm run eval       # runs eval/cases.json against a MockProvider by default
 npm run eval -- --live   # runs the same eval cases against your real Ollama model
 ```
