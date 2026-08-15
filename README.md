@@ -77,50 +77,50 @@ curl -s http://localhost:3000/health
 ## Architecture
 
 ```
-public/            static chat UI (vanilla HTML/CSS/JS, served by Express)
+public/                                   static chat UI (vanilla HTML/CSS/JS, served by Express)
 
 src/
-  config.ts         env loading + validation (fails fast on missing config)
-  app.ts             builds the Express app given an LLMProvider (used by server.ts AND tests)
-  server.ts          process bootstrap: DB/curriculum checks, provider construction, warmup, listen
+  config.ts                               env loading + validation (fails fast on missing config)
+  app.ts                                  builds the Express app given an LLMProvider (used by server.ts AND tests)
+  server.ts                               process bootstrap: DB/curriculum checks, provider construction, warmup, listen
 
   curriculum/
-    loader.ts         loads + zod-validates the curriculum JSON once at boot
-    retrieval.ts       keyword/hybrid retrieval (see "How retrieval works" below)
+    loader.ts                             loads + zod-validates the curriculum JSON once at boot
+    retrieval.ts                          keyword/hybrid retrieval (see "How retrieval works" below)
 
   llm/
-    provider.ts        LLMProvider interface + error types (LLMTimeoutError, LLMProviderError)
-    ollamaProvider.ts   real provider: fetch + timeout + bounded retry + warmup
-    mockProvider.ts     deterministic, network-free provider used by tests and `npm run eval`
-    promptBuilder.ts    system prompt + per-turn prompt assembly
-    schema.ts           zod schema for the response contract
-    respond.ts          orchestration: call provider -> validate -> 1 repair retry -> citation
-                         guard -> confidence blending -> safe fallback on unrecoverable failure
+    provider.ts                           LLMProvider interface + error types (LLMTimeoutError, LLMProviderError)
+    ollamaProvider.ts                     real provider: fetch + timeout + bounded retry + warmup
+    mockProvider.ts                       deterministic, network-free provider used by tests and `npm run eval`
+    promptBuilder.ts                      system prompt + per-turn prompt assembly
+    schema.ts                             zod schema for the response contract
+    respond.ts                            orchestration: call provider -> validate -> 1 repair retry -> citation
+                                          guard -> confidence blending -> safe fallback on unrecoverable failure
 
   safety/
-    guard.ts            pre-model regex-based checks: injection, profanity, age-inappropriate,
-                         self-harm — hard matches never reach the model
+    guard.ts                              pre-model regex-based checks: injection, profanity, age-inappropriate,
+                                          self-harm — hard matches never reach the model
 
   session/
-    sessionStore.ts     SQLite CRUD for sessions/messages
-    contextWindow.ts     bounds the prompt to the last N turns
+    sessionStore.ts                       SQLite CRUD for sessions/messages
+    contextWindow.ts                      bounds the prompt to the last N turns
 
   observability/
-    logger.ts            structured JSON logging (redacts full student message text)
-    events.ts             persists latency/tokens/cost/retrieval IDs/outcome per request
+    logger.ts                             structured JSON logging (redacts full student message text)
+    events.ts                             persists latency/tokens/cost/retrieval IDs/outcome per request
 
   db/
-    schema.sql / index.ts   sessions, messages, events tables (SQLite via better-sqlite3)
+    schema.sql / index.ts                 sessions, messages, events tables (SQLite via better-sqlite3)
 
   routes/
-    sessions.ts, health.ts  Express routers
+    sessions.ts, health.ts                Express routers
 
-  pipeline.ts           processMessage(): the ONE implementation of "guard -> retrieve -> respond",
-                         shared by the HTTP route and eval/run-eval.ts
+  pipeline.ts                             processMessage(): the ONE implementation of "guard -> retrieve -> respond",
+                                          shared by the HTTP route and eval/run-eval.ts
 
-data/eduwave_fraction_curriculum.json   curriculum dataset (IDs preserved verbatim)
-tests/                                   vitest suite
-eval/cases.json, eval/run-eval.ts        machine-readable eval harness
+data/eduwave_fraction_curriculum.json     curriculum dataset (IDs preserved verbatim)
+tests/                                    vitest suite
+eval/cases.json, eval/run-eval.ts         machine-readable eval harness
 ```
 
 ### Request lifecycle (`POST /api/sessions/:id/messages`)
